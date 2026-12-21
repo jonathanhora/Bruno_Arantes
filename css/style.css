@@ -921,3 +921,40 @@ html { scroll-padding-top: 80px; }
 .about-img img { filter: saturate(0.9); object-position: 50% 20%; }
 .hero-title { font-size: clamp(60px, 7.6vw, 118px); }
 @media (max-width: 900px) { .hero-title { font-size: clamp(40px, 12.2vw, 80px); } }
+
+/* mobile: sem botão de WhatsApp no header */
+@media (max-width: 900px) { .nav-cta { display: none; } }
+
+/* mobile: sem o pré-título da hero */
+@media (max-width: 900px) { .hero .kicker { display: none; } .hero-title { margin-top: 0; } }
+
+/* ===== Movimento no mobile (leve, uma vez só) ===== */
+@media (max-width: 900px) {
+  /* etapas entram deslizando */
+  .step { opacity: 0; transform: translateY(20px); transition: opacity 600ms var(--ease), transform 700ms var(--ease); }
+  .step.is-seen { opacity: 1; transform: none; }
+  /* o fechamento do plano cresce em vez de aparecer de uma vez */
+  .step-evo .evo:not([data-state="4"]) .evo-foot { display: grid; }
+  /* brilho que passa uma vez nos botões amarelos */
+  .btn-primary { position: relative; overflow: hidden; }
+  .btn-primary::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+    transform: translateX(-120%);
+  }
+  .btn-primary.shine::after { animation: btn-shine 1100ms var(--ease) 250ms both; }
+  /* foto da chamada final com leve zoom ao aparecer */
+  .final-img { opacity: 0; scale: 1.08; transition: opacity 900ms var(--ease), scale 1400ms var(--ease); }
+  .final-img.is-in { opacity: 0.9; scale: 1; }
+}
+@keyframes btn-shine { to { transform: translateX(120%); } }
+/* resposta ao toque */
+@media (hover: none) {
+  .sym, .card, .faq summary, .btn { -webkit-tap-highlight-color: transparent; }
+  .sym:active, .card:active { transform: scale(0.98); transition: transform 120ms var(--ease); }
+  .faq summary:active { opacity: 0.7; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .step, .final-img { opacity: 1 !important; transform: none !important; scale: 1 !important; }
+  .btn-primary::after { display: none; }
+}

@@ -178,3 +178,39 @@
     var el = document.getElementById(id); if (el) spy.observe(el);
   });
 })();
+
+/* Mobile: etapas entram uma a uma, o plano de cada etapa evolui a partir
+   do estado anterior quando aparece, botões amarelos brilham uma vez e a
+   foto da chamada final aparece com leve zoom. */
+(function () {
+  if (!('IntersectionObserver' in window)) return;
+  var mobile = window.matchMedia('(max-width: 900px)').matches;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!mobile || reduce) {
+    document.querySelectorAll('.step').forEach(function (s) { s.classList.add('is-seen'); });
+    var fi = document.querySelector('.final-img'); if (fi) fi.classList.add('is-in');
+    return;
+  }
+  var once = function (els, opts, fn) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { fn(e.target); io.unobserve(e.target); } });
+    }, opts);
+    els.forEach(function (el) { io.observe(el); });
+  };
+  once([].slice.call(document.querySelectorAll('.step')), { rootMargin: '0px 0px -12% 0px' }, function (el) { el.classList.add('is-seen'); });
+
+  // plano de cada etapa: começa no estado anterior e avança ao aparecer
+  var plans = [].slice.call(document.querySelectorAll('.step-evo .evo'));
+  plans.forEach(function (p) {
+    var n = parseInt(p.getAttribute('data-state'), 10);
+    p.dataset.target = n;
+    if (n > 1) p.setAttribute('data-state', String(n - 1));
+  });
+  once(plans, { threshold: 0.45 }, function (p) {
+    setTimeout(function () { p.setAttribute('data-state', p.dataset.target); }, 350);
+  });
+
+  once([].slice.call(document.querySelectorAll('.btn-primary')), { threshold: 0.9 }, function (b) { b.classList.add('shine'); });
+  var fimg = document.querySelector('.final-img');
+  if (fimg) once([fimg], { threshold: 0.2 }, function (el) { el.classList.add('is-in'); });
+})();
